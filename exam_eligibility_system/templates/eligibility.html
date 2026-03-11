@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Eligibility Report{% endblock %}
+{% block page_title %}Eligibility Report{% endblock %}
+{% block page_sub %}{{ eligible_count }} of {{ total }} students eligible{% endblock %}
+
+{% block content %}
+<div class="stats" style="grid-template-columns:repeat(3,1fr); margin-bottom:24px;">
+  <div class="stat green"><div class="num">{{ eligible_count }}</div><div class="lbl">Eligible</div></div>
+  <div class="stat"><div class="num" style="color:#b91c1c;">{{ total - eligible_count }}</div><div class="lbl">Ineligible</div></div>
+  <div class="stat"><div class="num">{{ total }}</div><div class="lbl">Total Students</div></div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div class="card-title" style="margin-bottom:0;">Student Eligibility — {{ cfg.course_name }}</div>
+    <span style="font-size:0.8rem;color:#6b7280;">Min CAT Score: {{ cfg.min_cat_score }}/100</span>
+  </div>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>Reg No</th>
+        <th>Name</th>
+        {% for cat in cats %}<th>{{ cat }}</th>{% endfor %}
+        <th>Status</th>
+        <th>Reason (if ineligible)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.reg_no }}</strong></td>
+        <td>{{ r.name }}</td>
+        {% for cat in cats %}
+          {% set score = r.cats.get(cat) %}
+          <td style="{% if score is not none and score < cfg.min_cat_score %}color:#b91c1c;font-weight:600;{% endif %}">
+            {{ score if score is not none else '—' }}
+          </td>
+        {% endfor %}
+        <td>
+          {% if r.eligible %}
+            <span class="badge eligible">✓ Eligible</span>
+          {% else %}
+            <span class="badge ineligible">✗ Ineligible</span>
+          {% endif %}
+        </td>
+        <td style="font-size:0.8rem;color:#b91c1c;">
+          {{ r.issues|join('; ') if r.issues else '—' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="text-align:center;padding:32px;color:#6b7280;">No students registered yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

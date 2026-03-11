@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}CATs{% endblock %}
+{% block page_title %}Continuous Assessment Tests{% endblock %}
+{% block page_sub %}{{ cats|length }} CAT(s) defined{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title">Add a CAT</div>
+  <form method="POST" action="{{ url_for('add_cat') }}">
+    <div class="form-row">
+      <div class="form-group">
+        <label>CAT Name</label>
+        <input name="cat_name" placeholder="e.g. CAT 1" required style="width:200px;"/>
+      </div>
+      <button type="submit" class="btn btn-primary">Add CAT</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Defined CATs</div>
+  {% if cats %}
+  <table>
+    <thead>
+      <tr><th>CAT Name</th><th>Students Scored</th><th>Missing Scores</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for cat in cats %}
+      {% set scored = students.values()|selectattr("cats." ~ cat, "defined")|list|length %}
+      {% set missing = students|length - scored %}
+      <tr>
+        <td><strong>{{ cat }}</strong></td>
+        <td>{{ scored }} / {{ students|length }}</td>
+        <td>{% if missing > 0 %}<span style="color:#b91c1c;">{{ missing }} missing</span>{% else %}<span style="color:#1a6b3c;">All recorded</span>{% endif %}</td>
+        <td>
+          <form method="POST" action="{{ url_for('delete_cat', cat_name=cat) }}"
+                onsubmit="return confirm('Delete {{ cat }} and all its scores?')">
+            <button type="submit" class="btn btn-red btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:16px;">
+    <a href="{{ url_for('cat_scores') }}" class="btn btn-gold">Record Scores →</a>
+  </div>
+  {% else %}
+    <p style="color:#6b7280; text-align:center; padding:32px;">No CATs added yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

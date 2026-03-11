@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Record Scores{% endblock %}
+{% block page_title %}Record CAT Scores{% endblock %}
+{% block page_sub %}Select a CAT then enter scores{% endblock %}
+
+{% block content %}
+{% if not cats %}
+  <div class="card">
+    <p style="text-align:center;padding:32px;color:#6b7280;">No CATs defined yet. <a href="{{ url_for('cats') }}">Add a CAT first →</a></p>
+  </div>
+{% else %}
+
+<!-- CAT selector tabs -->
+<div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+  {% for cat in cats %}
+    <a href="?cat={{ cat }}" class="btn {{ 'btn-primary' if selected_cat == cat else 'btn-outline' }}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+{% if selected_cat %}
+<div class="card">
+  <div class="card-title">Scores for {{ selected_cat }}</div>
+  {% if students %}
+  <form method="POST" action="{{ url_for('cat_scores') }}">
+    <input type="hidden" name="cat_name" value="{{ selected_cat }}"/>
+    <table>
+      <thead>
+        <tr><th>Reg No</th><th>Name</th><th>Score (0–100)</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for reg, info in students.items()|sort %}
+        {% set existing = info.cats.get(selected_cat) %}
+        <tr>
+          <td><strong>{{ reg }}</strong></td>
+          <td>{{ info.name }}</td>
+          <td>
+            <input type="number" name="score_{{ reg }}"
+                   value="{{ existing if existing is not none else '' }}"
+                   min="0" max="100" step="0.5" style="width:90px;"/>
+          </td>
+          <td>
+            {% if existing is not none %}
+              <span class="badge {{ 'eligible' if existing >= cfg.min_cat_score else 'ineligible' }}">
+                {{ existing }}
+              </span>
+            {% else %}
+              <span style="color:#6b7280;font-size:0.8rem;">Not recorded</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top:20px;">
+      <button type="submit" class="btn btn-gold">💾 Save All Scores</button>
+    </div>
+  </form>
+  {% else %}
+    <p style="color:#6b7280; text-align:center; padding:32px;">No students registered. <a href="{{ url_for('students') }}">Add students first →</a></p>
+  {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Exam Card — {{ student.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #f0f0f0; display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; min-height: 100vh; }
+    .card {
+      background: white; width: 600px; border: 2px solid #0f2341;
+      border-radius: 4px; overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+    .card-header {
+      background: #0f2341; color: white; padding: 24px 28px;
+      text-align: center;
+    }
+    .card-header h1 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; letter-spacing: 0.02em; }
+    .card-header p { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
+    .gold-bar { background: #c8972a; height: 5px; }
+    .section { padding: 20px 28px; border-bottom: 1px solid #e5e7eb; }
+    .section-title { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: #9ca3af; margin-bottom: 10px; }
+    .field-row { display: flex; gap: 0; margin-bottom: 6px; }
+    .field-label { width: 140px; font-size: 0.82rem; color: #6b7280; }
+    .field-value { font-size: 0.9rem; font-weight: 600; color: #0f2341; }
+    .cats-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .cats-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; text-align: left; padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
+    .cats-table td { padding: 8px 0; font-size: 0.875rem; border-bottom: 1px solid #f3f4f6; }
+    .cats-table td:last-child { font-weight: 600; color: #0f2341; }
+    .status-bar { background: #e8f5ee; padding: 14px 28px; display: flex; align-items: center; gap: 10px; }
+    .status-bar .tick { font-size: 1.5rem; }
+    .status-bar strong { font-size: 1rem; color: #1a6b3c; }
+    .status-bar small { font-size: 0.78rem; color: #4b7a5f; display: block; }
+    .sig-section { padding: 20px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .sig-box { }
+    .sig-line { border-bottom: 1.5px solid #0f2341; height: 40px; margin-bottom: 6px; }
+    .sig-label { font-size: 0.72rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; }
+    .sig-name { font-size: 0.82rem; font-weight: 600; color: #0f2341; margin-top: 2px; }
+    .footer { background: #0f2341; color: rgba(255,255,255,0.5); text-align: center; font-size: 0.72rem; padding: 10px; }
+    .no-print { text-align: center; margin-bottom: 20px; }
+    .btn { display: inline-block; padding: 10px 24px; border-radius: 7px; font-size: 0.875rem; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'DM Sans', sans-serif; }
+    .btn-primary { background: #0f2341; color: white; }
+    .btn-outline { background: white; border: 1px solid #ccc; color: #333; margin-left: 8px; }
+    @media print {
+      body { background: white; padding: 0; }
+      .no-print { display: none; }
+      .card { box-shadow: none; border: 2px solid #0f2341; }
+    }
+  </style>
+</head>
+<body>
+<div>
+  <div class="no-print">
+    <button class="btn btn-primary" onclick="window.print()">🖨 Print Card</button>
+    <a href="javascript:history.back()" class="btn btn-outline">← Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h1>EXAM ADMISSION CARD</h1>
+      <p>Summative Assessment — {{ cfg.summative_date }}</p>
+    </div>
+    <div class="gold-bar"></div>
+
+    <div class="section">
+      <div class="section-title">Course Information</div>
+      <div class="field-row"><span class="field-label">Course Name</span><span class="field-value">{{ cfg.course_name }}</span></div>
+      <div class="field-row"><span class="field-label">Exam Date</span><span class="field-value">{{ cfg.summative_date }}</span></div>
+      <div class="field-row"><span class="field-label">Lecturer</span><span class="field-value">{{ cfg.lecturer_name }}</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Student Information</div>
+      <div class="field-row"><span class="field-label">Registration No.</span><span class="field-value">{{ reg_no }}</span></div>
+      <div class="field-row"><span class="field-label">Full Name</span><span class="field-value">{{ student.name }}</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">CAT Performance</div>
+      <table class="cats-table">
+        <thead><tr><th>Assessment</th><th>Score</th><th>Min Required</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for cat in cats %}
+          {% set score = student.cats.get(cat) %}
+          <tr>
+            <td>{{ cat }}</td>
+            <td>{{ score if score is not none else '—' }}</td>
+            <td>{{ cfg.min_cat_score }}</td>
+            <td>{% if score is not none and score >= cfg.min_cat_score %}✓ Pass{% elif score is not none %}✗ Fail{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="status-bar">
+      <span class="tick">✅</span>
+      <div>
+        <strong>ELIGIBLE TO SIT SUMMATIVE EXAMINATION</strong>
+        <small>This student has met all CAT attendance and score requirements.</small>
+      </div>
+    </div>
+
+    <div class="sig-section">
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <div class="sig-label">Lecturer Signature</div>
+        <div class="sig-name">{{ cfg.lecturer_name }}</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <div class="sig-label">Date Signed</div>
+        <div class="sig-name">{{ card.signed_at or '—' }}</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      This card is only valid for the examination listed above. Present to the invigilator before entry.
+    </div>
+  </div>
+</div>
+</body>
+</html>

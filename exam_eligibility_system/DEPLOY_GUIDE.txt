@@ -1,0 +1,94 @@
+=====================================================
+  HOW TO DEPLOY YOUR EXAM SYSTEM AS A PUBLIC WEBSITE
+  Using Render.com (FREE)
+=====================================================
+
+YOUR SITE WILL BE LIVE AT: https://YOUR-APP-NAME.onrender.com
+
+------------------------------------------------------
+STEP 1: CREATE A GITHUB ACCOUNT (if you don't have one)
+------------------------------------------------------
+1. Go to https://github.com
+2. Click "Sign up" — it's free
+3. Verify your email
+
+------------------------------------------------------
+STEP 2: UPLOAD YOUR CODE TO GITHUB
+------------------------------------------------------
+1. Go to https://github.com/new
+2. Repository name: exam-eligibility-system
+3. Set it to PUBLIC
+4. Click "Create repository"
+5. On the next page, click "uploading an existing file"
+6. Drag and drop ALL files from this folder into the browser
+   (app.py, requirements.txt, Procfile, README.md,
+    and the entire "templates" folder)
+7. Click "Commit changes"
+
+------------------------------------------------------
+STEP 3: CREATE A RENDER ACCOUNT
+------------------------------------------------------
+1. Go to https://render.com
+2. Click "Get Started for Free"
+3. Sign up with your GitHub account (easiest)
+
+------------------------------------------------------
+STEP 4: DEPLOY YOUR APP ON RENDER
+------------------------------------------------------
+1. Once logged in, click "New +" → "Web Service"
+2. Connect your GitHub account if asked
+3. Find your "exam-eligibility-system" repo and click Connect
+4. Fill in the settings:
+   - Name: exam-eligibility-system (or any name you like)
+   - Region: choose closest to you
+   - Branch: main
+   - Runtime: Python 3
+   - Build Command: pip install -r requirements.txt
+   - Start Command: gunicorn app:app
+5. Choose "Free" plan
+6. Click "Create Web Service"
+
+------------------------------------------------------
+STEP 5: WAIT FOR DEPLOYMENT (3-5 minutes)
+------------------------------------------------------
+Render will install your app and give you a URL like:
+  https://exam-eligibility-system.onrender.com
+
+Click that link — your website is LIVE! 🎉
+
+------------------------------------------------------
+IMPORTANT NOTES
+------------------------------------------------------
+- FREE tier: The site "sleeps" after 15 minutes of no use.
+  First visit after sleeping takes ~30 seconds to wake up.
+  This is normal on the free plan.
+
+- DATA WARNING: Render's free tier does NOT save data
+  permanently. If you need data to persist between
+  restarts, upgrade to a paid plan ($7/month) or use
+  a free database like Supabase (see below).
+
+- To avoid data loss for free: Export your student data
+  regularly by downloading students_data.json
+
+------------------------------------------------------
+OPTION B: PAID PLAN ($7/month) — Data is fully saved
+------------------------------------------------------
+On the paid plan, choose "Starter" and add a Disk:
+  Dashboard → Your Service → Disks → Add Disk
+  Mount Path: /data
+  Then set environment variable:
+    DATA_FILE = /data/students_data.json
+
+------------------------------------------------------
+CUSTOM DOMAIN (Optional, ~$10-15/year)
+------------------------------------------------------
+1. Buy a domain at Namecheap.com or GoDaddy.com
+   e.g. myschool-exams.com
+2. In Render dashboard → Your Service → Settings → Custom Domains
+3. Follow the instructions to point your domain to Render
+
+------------------------------------------------------
+NEED HELP?
+------------------------------------------------------
+Render has great free guides at: https://render.com/docs

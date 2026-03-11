@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Exam Cards{% endblock %}
+{% block page_title %}Exam Cards{% endblock %}
+{% block page_sub %}Sign and manage student exam admission cards{% endblock %}
+
+{% block content %}
+<div style="display:flex; gap:12px; margin-bottom:24px;">
+  <form method="POST" action="{{ url_for('sign_all') }}"
+        onsubmit="return confirm('Sign all eligible, unsigned students?')">
+    <button type="submit" class="btn btn-green">✅ Sign All Eligible</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Student Exam Card Status</div>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>Reg No</th><th>Name</th><th>Eligibility</th><th>Card Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.reg_no }}</strong></td>
+        <td>{{ r.name }}</td>
+        <td>
+          {% if r.eligible %}
+            <span class="badge eligible">✓ Eligible</span>
+          {% else %}
+            <span class="badge ineligible">✗ Ineligible</span>
+            <div class="issues">{{ r.issues|join('; ') }}</div>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.exam_card_signed %}
+            <span class="badge signed">✓ Signed</span>
+          {% else %}
+            <span class="badge unsigned">Unsigned</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% if r.eligible and not r.exam_card_signed %}
+            <form method="POST" action="{{ url_for('sign_card', reg_no=r.reg_no) }}">
+              <button type="submit" class="btn btn-green btn-sm">Sign Card</button>
+            </form>
+            {% endif %}
+            {% if r.exam_card_signed %}
+            <a href="{{ url_for('print_card', reg_no=r.reg_no) }}" target="_blank"
+               class="btn btn-primary btn-sm">🖨 Print</a>
+            <form method="POST" action="{{ url_for('unsign_card', reg_no=r.reg_no) }}"
+                  onsubmit="return confirm('Revoke signature for {{ r.name }}?')">
+              <button type="submit" class="btn btn-outline btn-sm">Revoke</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="text-align:center;padding:32px;color:#6b7280;">No students registered yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

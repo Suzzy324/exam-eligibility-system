@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}{{ cfg.course_name }}{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat">
+    <div class="num">{{ total }}</div>
+    <div class="lbl">Students</div>
+  </div>
+  <div class="stat gold">
+    <div class="num">{{ cat_count }}</div>
+    <div class="lbl">CATs Defined</div>
+  </div>
+  <div class="stat green">
+    <div class="num">{{ eligible }}</div>
+    <div class="lbl">Eligible</div>
+  </div>
+  <div class="stat">
+    <div class="num" style="color:#1d4ed8">{{ signed }}</div>
+    <div class="lbl">Cards Signed</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="{{ url_for('students') }}" class="btn btn-primary">➕ Add Student</a>
+      <a href="{{ url_for('cat_scores') }}" class="btn btn-gold">📊 Record CAT Scores</a>
+      <a href="{{ url_for('eligibility') }}" class="btn btn-outline">✅ View Eligibility Report</a>
+      <a href="{{ url_for('exam_cards') }}" class="btn btn-green">🎫 Manage Exam Cards</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">System Info</div>
+    <table style="font-size:0.85rem;">
+      <tr><td style="padding:8px 0;color:#6b7280;width:140px;">Course</td><td><strong>{{ cfg.course_name }}</strong></td></tr>
+      <tr><td style="padding:8px 0;color:#6b7280;">Lecturer</td><td><strong>{{ cfg.lecturer_name }}</strong></td></tr>
+      <tr><td style="padding:8px 0;color:#6b7280;">Summative Date</td><td><strong>{{ cfg.summative_date }}</strong></td></tr>
+      <tr><td style="padding:8px 0;color:#6b7280;">Min CAT Score</td><td><strong>{{ cfg.min_cat_score }} / 100</strong></td></tr>
+    </table>
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('settings') }}" class="btn btn-outline btn-sm">Edit Settings</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
